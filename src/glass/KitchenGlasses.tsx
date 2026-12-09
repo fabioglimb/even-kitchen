@@ -8,6 +8,13 @@ import { useShoppingContext } from '../contexts/ShoppingContext';
 import { toDisplayData, toSplitData, onGlassAction, type KitchenSnapshot } from './selectors';
 import type { KitchenActions } from './shared';
 import { DEFAULT_SMART_VIEW } from '../types/recipe';
+import { t } from '../utils/i18n';
+
+// Contextual menu ids (glasses: tap + long press while cooking)
+const MENU_TIMER = 1;
+const MENU_NEXT = 2;
+const MENU_VIEW = 3;
+const MENU_RESET = 4;
 
 const deriveScreen = createScreenMapper([
   { pattern: '/', screen: 'recipe-list' },
@@ -110,8 +117,34 @@ export function KitchenGlasses() {
     deriveScreen,
     appName: 'ER KITCHEN',
     headerClock: true,
+    menu: (screen, snap) => {
+      if (screen !== 'cooking') return null;
+      const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
+      if (!recipe) return null;
+      const lang = snap.language;
+      const idx = snap.currentStepIndex;
+      const items = [];
+      const step = recipe.steps[idx];
+      if (step?.timerSeconds) {
+        const timer = snap.timers[idx];
+        const label = timer?.running ? 'cooking.pause' : timer && timer.remaining > 0 && timer.remaining < timer.total ? 'cooking.resume' : 'cooking.startTimer';
+        items.push({ id: MENU_TIMER, label: t(label, lang) });
+      }
+      if (idx < recipe.steps.length - 1) items.push({ id: MENU_NEXT, label: t('glass.next', lang) });
+      if (snap.smartView.enabled) items.push({ id: MENU_VIEW, label: t(snap.glassViewMode === 'smart' ? 'glass.full' : 'glass.smart', lang) });
+      items.push({ id: MENU_RESET, label: t('cooking.reset', lang) });
+      return items;
+    },
+    onMenuItem: (id, nav, snap) => {
+      const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
+      if (id === MENU_TIMER) toggleTimer();
+      if (id === MENU_NEXT && recipe) setCurrentStepIndex(Math.min(snap.currentStepIndex + 1, recipe.steps.length - 1));
+      if (id === MENU_VIEW) toggleViewMode();
+      if (id === MENU_RESET) resetAllTimers();
+      return nav;
+    },
     getPageMode: (screen) => {
-      if (screen === 'recipe-list' || screen === 'shopping') return 'home';
+      if (screen === 'recipe-list' || screen === 'shopping') return 'main';
       if (screen === 'recipe-detail' || screen === 'cooking') return 'split';
       return 'text';
     },
