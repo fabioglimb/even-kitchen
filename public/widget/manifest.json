@@ -36,6 +36,12 @@
       "source": {
         "localStorage": "erk.widget.items"
       }
+    },
+    "ahead": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.ahead"
+      }
     }
   },
   "interval": {
@@ -65,6 +71,9 @@
         },
         "items": {
           "from": "config.items"
+        },
+        "ahead": {
+          "from": "config.ahead"
         }
       }
     },
@@ -82,7 +91,8 @@
       "badge": "",
       "next": "",
       "week": "",
-      "items": ""
+      "items": "",
+      "ahead": ""
     },
     "response": {
       "title": "ER KITCHEN   tonight",

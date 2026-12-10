@@ -3,8 +3,10 @@
  *
  * Everything is computed in the app, which writes display-ready lines to its
  * local storage (erk.widget.*); the Even Realities App maps them into this
- * request. This function only checks that the lines are from today (in the
- * user's time zone) and trims them to the Dashboard limits. No data is stored.
+ * request. This function picks the lines for today (in the user's time zone):
+ * today's keys when they are current, otherwise the matching day from
+ * `ahead` (the next 6 days, written by the app), and trims them to the
+ * Dashboard limits. No data is stored.
  */
 
 const MAX_BYTES = 480;
@@ -32,6 +34,22 @@ function todayIn(tz: string | null): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 
+interface AheadDay { d?: string; badge?: string; next?: string; week?: string; items?: string }
+
+function aheadFor(raw: string | null, day: string): AheadDay | null {
+  if (!raw) return null;
+  try {
+    const list = JSON.parse(raw.slice(0, 8000)) as unknown;
+    if (!Array.isArray(list)) return null;
+    const hit = list.find((x): x is AheadDay => !!x && typeof x === 'object' && (x as AheadDay).d === day);
+    if (!hit) return null;
+    const str = (v: unknown) => (typeof v === 'string' ? v : '');
+    return { d: day, badge: str(hit.badge), next: str(hit.next), week: str(hit.week), items: str(hit.items) };
+  } catch {
+    return null;
+  }
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -53,8 +71,18 @@ function handleGet(request: Request): Response {
     });
   }
 
-  if (date !== todayIn(q.get('tz'))) {
-    // Lines were written on another day: plan and "done" marks are out of date.
+  const today = todayIn(q.get('tz'));
+  if (date !== today) {
+    // Lines were written on another day: use the lines the app prepared for today.
+    const day = aheadFor(q.get('ahead'), today);
+    if (day) {
+      return json({
+        title: fit(`ER KITCHEN   ${day.badge ?? ''}`.trim()),
+        next: fit(day.next ?? ''),
+        week: fit(day.week ?? ''),
+        items: fit(day.items ?? ''),
+      });
+    }
     return json({
       title: fit(`ER KITCHEN   ${badge}`.trim()),
       next: 'Open ER Kitchen to see tonight.',
@@ -71,7 +99,7 @@ function handleGet(request: Request): Response {
   });
 }
 
-// Vercel Functions, Web handler form.
+// Web fetch handler: runs on the shared Cloudflare Worker or any Web-standard host.
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method not allowed' }, 405);

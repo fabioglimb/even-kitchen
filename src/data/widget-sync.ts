@@ -6,8 +6,21 @@ import { addDays, dateKey, mealsOn, startBy, tonight, totalMinutes } from '../ut
 /**
  * Writes the display-ready lines read by the Dashboard card manifest
  * (public/widget/manifest.json → config.*.source.localStorage).
+ *
+ * Besides today's lines, `erk.widget.ahead` holds the lines for the next
+ * 6 days, so the card shows the right meal after midnight even when the app
+ * has not been opened.
  */
-export function buildWidgetLines(meals: PlannedMeal[], recipes: Recipe[], items: ShoppingItem[], now = new Date()): Record<string, string> {
+interface DayLines {
+  badge: string
+  next: string
+  week: string
+  items: string
+}
+
+const AHEAD_DAYS = 6
+
+function linesFor(meals: PlannedMeal[], recipes: Recipe[], items: ShoppingItem[], now: Date): DayLines {
   const info = tonight(meals, recipes, items, now)
   const title = (id: string) => recipes.find((r) => r.id === id)?.title ?? ''
 
@@ -38,16 +51,34 @@ export function buildWidgetLines(meals: PlannedMeal[], recipes: Recipe[], items:
     }
   }
 
+  return {
+    badge: info ? 'tonight' : '',
+    next,
+    week: tomorrow.length ? `Tomorrow: ${tomorrow.join(', ')}` : '',
+    items: days.slice(0, 6).join('\n'),
+  }
+}
+
+export function buildWidgetLines(meals: PlannedMeal[], recipes: Recipe[], items: ShoppingItem[], now = new Date()): Record<string, string> {
+  const today = linesFor(meals, recipes, items, now)
+  const ahead: Array<{ d: string } & DayLines> = []
+  for (let i = 1; i <= AHEAD_DAYS; i++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12)
+    const l = linesFor(meals, recipes, items, day)
+    ahead.push({ d: dateKey(day), ...l, items: l.items.split('\n').slice(0, 4).join('\n') })
+  }
+
   let tz = ''
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '' } catch { /* ignore */ }
 
   return {
     'erk.widget.date': dateKey(now),
     'erk.widget.tz': tz,
-    'erk.widget.badge': info ? 'tonight' : '',
-    'erk.widget.next': next,
-    'erk.widget.week': tomorrow.length ? `Tomorrow: ${tomorrow.join(', ')}` : '',
-    'erk.widget.items': days.slice(0, 6).join('\n'),
+    'erk.widget.badge': today.badge,
+    'erk.widget.next': today.next,
+    'erk.widget.week': today.week,
+    'erk.widget.items': today.items,
+    'erk.widget.ahead': JSON.stringify(ahead),
   }
 }
 

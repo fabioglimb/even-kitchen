@@ -12,7 +12,7 @@ Released: unreleased
 - **Add to week plan** button on every recipe
 - **Glass: Tonight home**: the G2 home opens on tonight's plan, today's meals and the shopping list progress before the recipe list
 - **Glass: home contextual menu**: "Cooked tonight" (marks the planned meal done) and "Shopping list"
-- **Dashboard card** (Even App 2.5+): tonight's meal, start time and items still to buy on the Even Dashboard; reads only local plugin storage, nothing is uploaded
+- **Dashboard card** (Even App 2.5+): tonight's meal, start time and items still to buy on the Even Dashboard; reads only local plugin storage, nothing is uploaded; the app also prepares the next 6 days, so the card switches to the new day after midnight without opening the app
 - Finishing a planned recipe marks the meal as cooked automatically
 
 ### Changed

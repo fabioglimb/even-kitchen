@@ -53,6 +53,7 @@ const widget = defineWidget({
       next: key('next'),
       week: key('week'),
       items: key('items'),
+      ahead: key('ahead'),
     },
     interval: { seconds: 600 },
     data: {
@@ -68,12 +69,13 @@ const widget = defineWidget({
           next: { from: 'config.next' },
           week: { from: 'config.week' },
           items: { from: 'config.items' },
+          ahead: { from: 'config.ahead' },
         },
       },
       responseMap: { title: '$.title', next: '$.next', week: '$.week', items: '$.items' },
     },
     defaultData: {
-      config: { date: '', tz: 'Europe/Rome', badge: '', next: '', week: '', items: '' },
+      config: { date: '', tz: 'Europe/Rome', badge: '', next: '', week: '', items: '', ahead: '' },
       response: sample,
     },
     bindings: {
