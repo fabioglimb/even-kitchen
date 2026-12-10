@@ -12,6 +12,8 @@ Released: unreleased
 - **Add to week plan** button on every recipe
 - **Glass: Tonight home**: the G2 home opens on tonight's plan, today's meals and the shopping list progress before the recipe list
 - **Glass: home contextual menu**: "Cooked tonight" (marks the planned meal done) and "Shopping list"
+- **Glass: text brightness on the Tonight home** (SDK 0.0.14+): the "TONIGHT" title and separator dimmed, tonight's meal and what to buy at full brightness; older Even apps show everything at full brightness
+- **Glass: long press while cooking** starts or pauses the step timer, or goes to the next step when the step has no timer (same actions as the contextual menu); a long press right after a tap is the menu gesture and is ignored
 - **Dashboard card** (Even App 2.5+): tonight's meal, start time and items still to buy on the Even Dashboard; reads only local plugin storage, nothing is uploaded; the app also prepares the next 6 days, so the card switches to the new day after midnight without opening the app
 - Finishing a planned recipe marks the meal as cooked automatically
 
