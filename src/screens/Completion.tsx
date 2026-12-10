@@ -1,4 +1,7 @@
+import { useEffect } from "react"
 import { useParams, useNavigate } from "react-router"
+import { useMealPlan } from "../contexts/MealPlanContext"
+import { mealsOn } from "../utils/meal-plan"
 import { useRecipeContext } from "../contexts/RecipeContext"
 import { useCookingContext } from "../contexts/CookingContext"
 import { Button, Page, EmptyState, useDrawerHeader } from "even-toolkit/web"
@@ -12,6 +15,15 @@ export function Completion() {
   const { setCurrentStepIndex, resetAllTimers } = useCookingContext()
   const { t } = useTranslation()
   const recipe = recipes.find((r) => r.id === id)
+  const { meals, setMealDone } = useMealPlan()
+
+  // Finishing a recipe planned for today marks that meal as cooked.
+  useEffect(() => {
+    if (!id) return
+    const planned = mealsOn(meals, new Date()).find((m) => m.recipeId === id && !m.done)
+    if (planned) setMealDone(planned.id, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
 
   if (!recipe) {
     return (

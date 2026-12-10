@@ -7,6 +7,8 @@ import { truncate } from 'even-toolkit/text-utils';
 import type { Recipe, Collection } from '../../types/recipe';
 import type { KitchenSnapshot, KitchenActions } from '../shared';
 import { glassRecipes } from '../shared';
+import { t } from '../../utils/i18n';
+import { addDays, mealsOn, tonight, totalMinutes } from '../../utils/meal-plan';
 
 /** Map recipe id → collection emoji for display. */
 function buildCollectionEmojiMap(collections: Collection[]): Map<string, string> {
@@ -45,34 +47,82 @@ function orderedRecipes(snapshot: KitchenSnapshot): Recipe[] {
   return result;
 }
 
+type HomeItem =
+  | { kind: 'meal'; recipe: Recipe; label: string }
+  | { kind: 'shopping'; label: string }
+  | { kind: 'recipe'; recipe: Recipe; label: string };
+
+/**
+ * Home items: today's planned meals first, then the shopping list (when it has
+ * items), then all recipes. display() and action() share this list so the
+ * highlighted index always maps to what the user sees.
+ */
+function homeItems(snapshot: KitchenSnapshot, now = new Date()): HomeItem[] {
+  const items: HomeItem[] = [];
+  for (const meal of mealsOn(snapshot.meals, now)) {
+    const recipe = snapshot.recipes.find((r) => r.id === meal.recipeId);
+    if (!recipe) continue;
+    items.push({ kind: 'meal', recipe, label: `${meal.done ? '\u2713' : '\u25CB'} ${meal.eatAt}  ${recipe.title}  ${meal.servings}p` });
+  }
+  const total = snapshot.shoppingItems.length;
+  if (total > 0) {
+    const checked = snapshot.shoppingItems.filter((i) => i.checked).length;
+    items.push({ kind: 'shopping', label: `Shopping list  ${checked}/${total}` });
+  }
+  const emojiMap = buildCollectionEmojiMap(snapshot.collections ?? []);
+  for (const r of orderedRecipes(snapshot)) {
+    const star = snapshot.favoriteIds.includes(r.id) ? '\u2605 ' : '';
+    const colEmoji = emojiMap.get(r.id);
+    items.push({ kind: 'recipe', recipe: r, label: `${star}${colEmoji ? `${colEmoji} ` : ''}${r.title}` });
+  }
+  return items;
+}
+
+function tonightLines(snapshot: KitchenSnapshot, now: Date) {
+  const lang = snapshot.language;
+  const weekday = now.toLocaleDateString(lang, { weekday: 'long' }).toUpperCase();
+  const info = tonight(snapshot.meals, snapshot.recipes, snapshot.shoppingItems, now);
+  const lines = [line(truncate(`${t('tonight.title', lang).toUpperCase()}  ${weekday}`, 54), 'normal')];
+  if (info) {
+    const mins = totalMinutes(info.recipe);
+    lines.push(line(truncate(`${info.recipe.title} \u00B7 ${mins} min \u00B7 ${t('plan.startBy', lang)} ${info.startBy}`, 54), 'meta'));
+    if (info.missing.length > 0) {
+      lines.push(line(truncate(`${t('tonight.missing', lang)}: ${info.missing.map((m) => m.name).join(', ')}`, 54), 'meta'));
+    }
+  } else {
+    const tomorrow = mealsOn(snapshot.meals, addDays(now, 1))
+      .map((m) => snapshot.recipes.find((r) => r.id === m.recipeId)?.title)
+      .filter(Boolean);
+    lines.push(line(truncate(tomorrow.length ? `${t('plan.tomorrow', lang)}: ${tomorrow.join(', ')}` : t('tonight.planWeekShort', lang), 54), 'meta'));
+  }
+  return lines;
+}
+
 export const recipeListScreen: GlassScreen<KitchenSnapshot, KitchenActions> = {
   display(snapshot, nav) {
-    const header = line('◆  E R   K I T C H E N  ◆', 'normal');
+    const now = new Date();
+    const head = tonightLines(snapshot, now);
     const sep = line('', 'separator');
-    const items = orderedRecipes(snapshot);
-    const emojiMap = buildCollectionEmojiMap(snapshot.collections ?? []);
+    const items = homeItems(snapshot, now);
     const menuLines = buildScrollableList({
       items,
       highlightedIndex: nav.highlightedIndex,
-      maxVisible: 7,
-      formatter: (r) => {
-        const star = snapshot.favoriteIds.includes(r.id) ? '★ ' : '';
-        const colEmoji = emojiMap.get(r.id);
-        const prefix = colEmoji ? `${colEmoji} ` : '';
-        return truncate(`${star}${prefix}${r.title}`, 54);
-      },
+      maxVisible: 8 - head.length,
+      formatter: (item) => truncate(item.label, 54),
     });
-    return { lines: [header, sep, ...menuLines] };
+    return { lines: [...head, sep, ...menuLines] };
   },
 
   action(action, nav, snapshot, ctx) {
-    const items = orderedRecipes(snapshot);
+    const items = homeItems(snapshot);
     if (action.type === 'HIGHLIGHT_MOVE') {
       return { ...nav, highlightedIndex: moveHighlight(nav.highlightedIndex, action.direction, items.length - 1) };
     }
     if (action.type === 'SELECT_HIGHLIGHTED') {
-      const recipe = items[nav.highlightedIndex];
-      if (recipe) ctx.navigate(`/recipe/${recipe.id}`);
+      const item = items[nav.highlightedIndex];
+      if (!item) return nav;
+      if (item.kind === 'shopping') ctx.navigate('/shopping');
+      else ctx.navigate(`/recipe/${item.recipe.id}`);
       return nav;
     }
     return nav;

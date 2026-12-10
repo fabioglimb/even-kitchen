@@ -1,20 +1,25 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useGlasses } from 'even-toolkit/useGlasses';
 import { createScreenMapper, createIdExtractor } from 'even-toolkit/glass-router';
 import { useRecipeContext } from '../contexts/RecipeContext';
 import { useCookingContext } from '../contexts/CookingContext';
 import { useShoppingContext } from '../contexts/ShoppingContext';
-import { toDisplayData, toSplitData, onGlassAction, type KitchenSnapshot } from './selectors';
+import { toDisplayData, toSplitData, toStackData, onGlassAction, type KitchenSnapshot } from './selectors';
 import type { KitchenActions } from './shared';
 import { DEFAULT_SMART_VIEW } from '../types/recipe';
 import { t } from '../utils/i18n';
+import { useMealPlan } from '../contexts/MealPlanContext';
+import { tonight } from '../utils/meal-plan';
+import { syncWidget } from '../data/widget-sync';
 
 // Contextual menu ids (glasses: tap + long press while cooking)
 const MENU_TIMER = 1;
 const MENU_NEXT = 2;
 const MENU_VIEW = 3;
 const MENU_RESET = 4;
+const MENU_COOKED = 5;
+const MENU_SHOPPING = 6;
 
 const deriveScreen = createScreenMapper([
   { pattern: '/', screen: 'recipe-list' },
@@ -33,6 +38,15 @@ export function KitchenGlasses() {
   const [glassViewMode, setGlassViewMode] = useState<'full' | 'smart'>(smartViewConfig?.defaultMode ?? DEFAULT_SMART_VIEW.defaultMode);
   const [pendingExit, setPendingExit] = useState(false);
   const navigate = useNavigate();
+  const { meals, setMealDone, loaded: mealsLoaded } = useMealPlan();
+
+  // Keep the Dashboard card lines current (and roll them over after midnight).
+  useEffect(() => {
+    if (!mealsLoaded) return;
+    syncWidget(meals, recipes, shoppingItems);
+    const timer = setInterval(() => syncWidget(meals, recipes, shoppingItems), 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [mealsLoaded, meals, recipes, shoppingItems]);
   const location = useLocation();
 
   const currentRecipeId = extractRecipeId(location.pathname);
@@ -56,6 +70,7 @@ export function KitchenGlasses() {
     smartView: smartViewConfig ?? DEFAULT_SMART_VIEW,
     glassViewMode,
     pendingExit,
+    meals,
   };
   snapshotRef.current = snapshot;
 
@@ -103,9 +118,12 @@ export function KitchenGlasses() {
   ctxRef.current = { navigate, setCurrentStepIndex, toggleTimer, resetTimer: resetAllTimers, toggleShoppingItem, setServingsOverride, toggleViewMode, requestExit, cancelExit };
 
   // Wrap the router's onGlassAction to inject context
+  const lastActionAtRef = useRef(0);
   const handleGlassAction = useCallback(
-    (action: Parameters<typeof onGlassAction>[0], nav: Parameters<typeof onGlassAction>[1], snap: KitchenSnapshot) =>
-      onGlassAction(action, nav, snap, ctxRef.current),
+    (action: Parameters<typeof onGlassAction>[0], nav: Parameters<typeof onGlassAction>[1], snap: KitchenSnapshot) => {
+      lastActionAtRef.current = Date.now();
+      return onGlassAction(action, nav, snap, ctxRef.current);
+    },
     [],
   );
 
@@ -113,11 +131,32 @@ export function KitchenGlasses() {
     getSnapshot,
     toDisplayData,
     toSplit: toSplitData,
+    toStack: toStackData,
     onGlassAction: handleGlassAction,
+    // Long press while cooking: start/pause the step timer, or go to the next
+    // step when the step has no timer. Same actions as the contextual menu.
+    // A long press right after a tap is the menu gesture, so it is ignored.
+    onLongPress: (press, nav, snap) => {
+      if (press.phase !== 'start' || nav.screen !== 'cooking') return nav;
+      if (Date.now() - lastActionAtRef.current < 700) return nav;
+      const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
+      if (!recipe) return nav;
+      const idx = snap.currentStepIndex;
+      if (recipe.steps[idx]?.timerSeconds) toggleTimer();
+      else if (idx < recipe.steps.length - 1) setCurrentStepIndex(idx + 1);
+      return nav;
+    },
     deriveScreen,
     appName: 'ER KITCHEN',
     headerClock: true,
     menu: (screen, snap) => {
+      if (screen === 'recipe-list') {
+        const lang = snap.language;
+        const items = [];
+        if (tonight(snap.meals, snap.recipes, snap.shoppingItems)) items.push({ id: MENU_COOKED, label: t('glass.menuCooked', lang) });
+        items.push({ id: MENU_SHOPPING, label: t('glass.menuShopping', lang) });
+        return items;
+      }
       if (screen !== 'cooking') return null;
       const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
       if (!recipe) return null;
@@ -141,10 +180,16 @@ export function KitchenGlasses() {
       if (id === MENU_NEXT && recipe) setCurrentStepIndex(Math.min(snap.currentStepIndex + 1, recipe.steps.length - 1));
       if (id === MENU_VIEW) toggleViewMode();
       if (id === MENU_RESET) resetAllTimers();
+      if (id === MENU_COOKED) {
+        const next = tonight(snap.meals, snap.recipes, snap.shoppingItems);
+        if (next) setMealDone(next.meal.id, true);
+      }
+      if (id === MENU_SHOPPING) navigate('/shopping');
       return nav;
     },
     getPageMode: (screen) => {
-      if (screen === 'recipe-list' || screen === 'shopping') return 'main';
+      if (screen === 'recipe-list') return 'stack';
+      if (screen === 'shopping') return 'main';
       if (screen === 'recipe-detail' || screen === 'cooking') return 'split';
       return 'text';
     },

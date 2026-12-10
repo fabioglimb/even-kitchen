@@ -1,6 +1,7 @@
 import type { Recipe, AppLanguage, ShoppingItem, Collection, SmartViewConfig } from '../types/recipe';
 import type { TimerState } from '../contexts/CookingContext';
 import type { RecipeScale } from '../contexts/ShoppingContext';
+import type { PlannedMeal } from '../contexts/MealPlanContext';
 import { truncate } from 'even-toolkit/text-utils';
 import { glassHeader, renderTextPageLines } from 'even-toolkit/types';
 
@@ -19,6 +20,7 @@ export interface KitchenSnapshot {
   smartView: SmartViewConfig;
   glassViewMode: 'full' | 'smart';
   pendingExit: boolean;
+  meals: PlannedMeal[];
 }
 
 export interface KitchenActions {
