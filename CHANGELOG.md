@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.1.0 — Week Plan & Tonight
+
+Released: unreleased
+
+### Added
+
+- **Week Plan**: plan recipes for the next 7 days with servings and an "eat at" time; edit or remove any planned meal
+- **Shopping from the plan**: one tap adds every planned meal of the week to the shopping list, with scaled quantities
+- **Tonight card**: the library home shows tonight's meal, when to start cooking ("start by 19:10"), ingredients still to buy, and tomorrow's meal
+- **Add to week plan** button on every recipe
+- **Glass: Tonight home**: the G2 home opens on tonight's plan, today's meals and the shopping list progress before the recipe list
+- **Glass: home contextual menu**: "Cooked tonight" (marks the planned meal done) and "Shopping list"
+- **Dashboard card** (Even App 2.5+): tonight's meal, start time and items still to buy on the Even Dashboard; reads only local plugin storage, nothing is uploaded
+- Finishing a planned recipe marks the meal as cooked automatically
+
+### Changed
+
+- built on even-toolkit 1.8.0 and Even Hub SDK 0.0.16
+- version bumped to 1.1.0
+
+### Notes
+
+- the plan is stored locally (bridge storage), entries older than 28 days are pruned
+- the same recipe planned twice in one week shares one shopping scale
+
+---
+
 ## 1.0.0 — Cucina Italiana & Market Mode
 
 Released: 2026-06-16

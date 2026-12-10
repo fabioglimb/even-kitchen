@@ -1,6 +1,6 @@
 import type { AppLanguage } from '../types/recipe'
 
-const translations: Record<string, Record<AppLanguage, string>> = {
+const translations: Record<string, Partial<Record<AppLanguage, string>> & { en: string }> = {
   // App
   'app.title': { en: 'ER Kitchen', it: 'ER Kitchen', es: 'ER Kitchen', fr: 'ER Kitchen', de: 'ER Kitchen', pt: 'ER Kitchen', ja: 'ER Kitchen', zh: 'ER Kitchen', ko: 'ER Kitchen', ru: 'ER Kitchen' },
   'app.subtitle': { en: 'What are we cooking today?', it: 'Cosa cuciniamo oggi?', es: 'Que cocinamos hoy?', fr: 'Que cuisinons-nous aujourd\'hui?', de: 'Was kochen wir heute?', pt: 'O que cozinhamos hoje?', ja: '今日は何を作りますか?', zh: '今天做什么菜?', ko: '오늘 뭘 요리할까요?', ru: 'Что приготовим сегодня?' },
@@ -239,6 +239,38 @@ const translations: Record<string, Record<AppLanguage, string>> = {
   'cookbooks.delete': { en: 'Delete Cookbook', it: 'Elimina Raccolta', es: 'Eliminar Colección', fr: 'Supprimer Collection', de: 'Kochbuch löschen', pt: 'Excluir Coleção', ja: 'レシピ集を削除', zh: '删除食谱集', ko: '요리책 삭제', ru: 'Удалить сборник' },
   'cookbooks.confirmDelete': { en: 'This will remove the cookbook. Recipes inside won\'t be deleted.', it: 'La raccolta verrà rimossa. Le ricette al suo interno non verranno eliminate.', es: 'Se eliminará la colección. Las recetas no se borrarán.', fr: 'La collection sera supprimée. Les recettes ne seront pas effacées.', de: 'Das Kochbuch wird gelöscht. Rezepte bleiben erhalten.', pt: 'A coleção será removida. As receitas não serão excluídas.', ja: 'レシピ集を削除します。中のレシピは残ります。', zh: '将删除食谱集。其中的食谱不会被删除。', ko: '요리책이 삭제됩니다. 레시피는 삭제되지 않습니다.', ru: 'Сборник будет удалён. Рецепты сохранятся.' },
   'cookbooks.manage': { en: 'Manage', it: 'Gestisci', es: 'Gestionar', fr: 'Gérer', de: 'Verwalten', pt: 'Gerenciar', ja: '管理', zh: '管理', ko: '관리', ru: 'Управление' },
+
+  // Week plan, Tonight (1.1)
+  'plan.title': { en: 'Week Plan', it: 'Piano della settimana', es: 'Plan semanal', fr: 'Menu de la semaine', de: 'Wochenplan', pt: 'Plano da semana' },
+  'plan.today': { en: 'Today', it: 'Oggi', es: 'Hoy', fr: "Aujourd'hui", de: 'Heute', pt: 'Hoje' },
+  'plan.tomorrow': { en: 'Tomorrow', it: 'Domani', es: 'Mañana', fr: 'Demain', de: 'Morgen', pt: 'Amanhã' },
+  'plan.add': { en: 'Add', it: 'Aggiungi', es: 'Añadir', fr: 'Ajouter', de: 'Hinzufügen', pt: 'Adicionar' },
+  'plan.empty': { en: 'Nothing planned. Tap to pick a recipe.', it: 'Niente in programma. Tocca per scegliere una ricetta.', es: 'Nada planificado. Toca para elegir una receta.', fr: 'Rien de prévu. Touchez pour choisir une recette.', de: 'Nichts geplant. Tippe, um ein Rezept zu wählen.', pt: 'Nada planejado. Toque para escolher uma receita.' },
+  'plan.summary': { en: '{n} meals planned in the next 7 days.', it: '{n} pasti in programma nei prossimi 7 giorni.', es: '{n} comidas planificadas en los próximos 7 días.', fr: '{n} repas prévus dans les 7 prochains jours.', de: '{n} Mahlzeiten in den nächsten 7 Tagen geplant.', pt: '{n} refeições planejadas nos próximos 7 dias.' },
+  'plan.addWeekToShopping': { en: 'Add the week to the shopping list', it: 'Aggiungi la settimana alla spesa', es: 'Añadir la semana a la compra', fr: 'Ajouter la semaine aux courses', de: 'Woche zur Einkaufsliste', pt: 'Adicionar a semana às compras' },
+  'plan.addedToShopping': { en: 'Ingredients of {n} meals added to the shopping list', it: 'Ingredienti di {n} pasti aggiunti alla spesa', es: 'Ingredientes de {n} comidas añadidos a la compra', fr: 'Ingrédients de {n} repas ajoutés aux courses', de: 'Zutaten für {n} Mahlzeiten zur Einkaufsliste hinzugefügt', pt: 'Ingredientes de {n} refeições adicionados às compras' },
+  'plan.nothingToAdd': { en: 'No meals to shop for', it: 'Nessun pasto da comprare', es: 'No hay comidas para comprar', fr: 'Aucun repas à acheter', de: 'Keine Mahlzeiten zum Einkaufen', pt: 'Nenhuma refeição para comprar' },
+  'plan.servings': { en: 'servings', it: 'porzioni', es: 'raciones', fr: 'portions', de: 'Portionen', pt: 'porções' },
+  'plan.eatAt': { en: 'eat at', it: 'a tavola alle', es: 'comer a las', fr: 'à table à', de: 'essen um', pt: 'comer às' },
+  'plan.startBy': { en: 'start by', it: 'inizia entro le', es: 'empieza a las', fr: 'commencer à', de: 'anfangen um', pt: 'começar às' },
+  'plan.cook': { en: 'Cook', it: 'Cucina', es: 'Cocinar', fr: 'Cuisiner', de: 'Kochen', pt: 'Cozinhar' },
+  'plan.done': { en: 'Cooked', it: 'Fatto', es: 'Hecho', fr: 'Fait', de: 'Gekocht', pt: 'Feito' },
+  'plan.addMeal': { en: 'Plan a meal', it: 'Pianifica un pasto', es: 'Planificar comida', fr: 'Prévoir un repas', de: 'Mahlzeit planen', pt: 'Planejar refeição' },
+  'plan.editMeal': { en: 'Edit meal', it: 'Modifica pasto', es: 'Editar comida', fr: 'Modifier le repas', de: 'Mahlzeit bearbeiten', pt: 'Editar refeição' },
+  'plan.recipe': { en: 'Recipe', it: 'Ricetta', es: 'Receta', fr: 'Recette', de: 'Rezept', pt: 'Receita' },
+  'plan.save': { en: 'Save', it: 'Salva', es: 'Guardar', fr: 'Enregistrer', de: 'Speichern', pt: 'Salvar' },
+  'plan.remove': { en: 'Remove', it: 'Rimuovi', es: 'Quitar', fr: 'Retirer', de: 'Entfernen', pt: 'Remover' },
+  'plan.addToPlan': { en: 'Add to week plan', it: 'Aggiungi al piano', es: 'Añadir al plan', fr: 'Ajouter au menu', de: 'Zum Wochenplan', pt: 'Adicionar ao plano' },
+  'tonight.title': { en: 'Tonight', it: 'Stasera', es: 'Esta noche', fr: 'Ce soir', de: 'Heute Abend', pt: 'Hoje à noite' },
+  'tonight.week': { en: 'Week', it: 'Settimana', es: 'Semana', fr: 'Semaine', de: 'Woche', pt: 'Semana' },
+  'tonight.missing': { en: 'Still to buy', it: 'Ti manca', es: 'Te falta', fr: 'Il manque', de: 'Noch kaufen', pt: 'Falta comprar' },
+  'tonight.markDone': { en: 'Mark cooked', it: 'Segna fatto', es: 'Marcar hecho', fr: 'Marquer fait', de: 'Als gekocht markieren', pt: 'Marcar feito' },
+  'tonight.allDone': { en: "Today's meals are done.", it: 'Pasti di oggi fatti.', es: 'Comidas de hoy hechas.', fr: 'Repas du jour faits.', de: 'Heutige Mahlzeiten erledigt.', pt: 'Refeições de hoje feitas.' },
+  'tonight.nothing': { en: 'Nothing planned for today. Plan the week once and the glasses tell you what to cook and when to start.', it: 'Niente in programma per oggi. Pianifica la settimana e gli occhiali ti dicono cosa cucinare e quando iniziare.', es: 'Nada para hoy. Planifica la semana y las gafas te dicen qué cocinar y cuándo empezar.', fr: "Rien de prévu aujourd'hui. Planifiez la semaine et les lunettes vous disent quoi cuisiner et quand commencer.", de: 'Heute nichts geplant. Plane die Woche und die Brille sagt dir, was du kochst und wann du anfängst.', pt: 'Nada para hoje. Planeje a semana e os óculos dizem o que cozinhar e quando começar.' },
+  'tonight.planWeekShort': { en: 'Nothing planned. Plan the week on the phone.', it: 'Niente in programma. Pianifica la settimana dal telefono.', es: 'Nada planificado. Planifica la semana en el móvil.', fr: 'Rien de prévu. Planifiez la semaine sur le téléphone.', de: 'Nichts geplant. Plane die Woche am Handy.', pt: 'Nada planejado. Planeje a semana no celular.' },
+  'tonight.planWeek': { en: 'Plan the week', it: 'Pianifica la settimana', es: 'Planificar la semana', fr: 'Planifier la semaine', de: 'Woche planen', pt: 'Planejar a semana' },
+  'glass.menuCooked': { en: 'Cooked tonight', it: 'Fatto stasera', es: 'Hecho esta noche', fr: 'Fait ce soir', de: 'Heute gekocht', pt: 'Feito hoje' },
+  'glass.menuShopping': { en: 'Shopping list', it: 'Lista della spesa', es: 'Lista de compra', fr: 'Liste de courses', de: 'Einkaufsliste', pt: 'Lista de compras' },
 }
 
 /** Get language name from code */

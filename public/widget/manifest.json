@@ -1,0 +1,108 @@
+{
+  "layout": "layout.json",
+  "config": {
+    "date": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.date"
+      }
+    },
+    "tz": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.tz"
+      }
+    },
+    "badge": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.badge"
+      }
+    },
+    "next": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.next"
+      }
+    },
+    "week": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.week"
+      }
+    },
+    "items": {
+      "type": "string",
+      "source": {
+        "localStorage": "erk.widget.items"
+      }
+    }
+  },
+  "interval": {
+    "seconds": 600
+  },
+  "data": {
+    "interval": 600,
+    "endpoint": "https://even-kitchen.vercel.app/api/widget",
+    "request": {
+      "method": "GET",
+      "url": "https://even-kitchen.vercel.app/api/widget",
+      "query": {
+        "date": {
+          "from": "config.date"
+        },
+        "tz": {
+          "from": "config.tz"
+        },
+        "badge": {
+          "from": "config.badge"
+        },
+        "next": {
+          "from": "config.next"
+        },
+        "week": {
+          "from": "config.week"
+        },
+        "items": {
+          "from": "config.items"
+        }
+      }
+    },
+    "responseMap": {
+      "title": "$.title",
+      "next": "$.next",
+      "week": "$.week",
+      "items": "$.items"
+    }
+  },
+  "defaultData": {
+    "config": {
+      "date": "",
+      "tz": "Europe/Rome",
+      "badge": "",
+      "next": "",
+      "week": "",
+      "items": ""
+    },
+    "response": {
+      "title": "ER KITCHEN   tonight",
+      "next": "Risotto ai funghi\nstart by 19:35 · 25 min\nStill to buy: mushrooms, stock",
+      "week": "Tomorrow: Pollo al limone",
+      "items": "Wed  Risotto ai funghi  19:35\nThu  Pollo al limone  19:20\nFri  not planned\nSat  Pizza Margherita  18:00"
+    }
+  },
+  "bindings": {
+    "title": {
+      "from": "data.title"
+    },
+    "next": {
+      "from": "data.next"
+    },
+    "week": {
+      "from": "data.week"
+    },
+    "items": {
+      "from": "data.items"
+    }
+  }
+}

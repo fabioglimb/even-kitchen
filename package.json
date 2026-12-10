@@ -1,11 +1,12 @@
 {
   "name": "even-kitchen",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --host",
     "build": "tsc -b && vite build",
+    "widget": "node scripts/build-widget.mjs",
     "preview": "vite preview",
     "pack": "VITE_EHPK=1 npm run build && npx @evenrealities/evenhub-cli pack app.json dist"
   },

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { useGlasses } from 'even-toolkit/useGlasses';
 import { createScreenMapper, createIdExtractor } from 'even-toolkit/glass-router';
@@ -9,12 +9,17 @@ import { toDisplayData, toSplitData, onGlassAction, type KitchenSnapshot } from 
 import type { KitchenActions } from './shared';
 import { DEFAULT_SMART_VIEW } from '../types/recipe';
 import { t } from '../utils/i18n';
+import { useMealPlan } from '../contexts/MealPlanContext';
+import { tonight } from '../utils/meal-plan';
+import { syncWidget } from '../data/widget-sync';
 
 // Contextual menu ids (glasses: tap + long press while cooking)
 const MENU_TIMER = 1;
 const MENU_NEXT = 2;
 const MENU_VIEW = 3;
 const MENU_RESET = 4;
+const MENU_COOKED = 5;
+const MENU_SHOPPING = 6;
 
 const deriveScreen = createScreenMapper([
   { pattern: '/', screen: 'recipe-list' },
@@ -33,6 +38,15 @@ export function KitchenGlasses() {
   const [glassViewMode, setGlassViewMode] = useState<'full' | 'smart'>(smartViewConfig?.defaultMode ?? DEFAULT_SMART_VIEW.defaultMode);
   const [pendingExit, setPendingExit] = useState(false);
   const navigate = useNavigate();
+  const { meals, setMealDone, loaded: mealsLoaded } = useMealPlan();
+
+  // Keep the Dashboard card lines current (and roll them over after midnight).
+  useEffect(() => {
+    if (!mealsLoaded) return;
+    syncWidget(meals, recipes, shoppingItems);
+    const timer = setInterval(() => syncWidget(meals, recipes, shoppingItems), 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [mealsLoaded, meals, recipes, shoppingItems]);
   const location = useLocation();
 
   const currentRecipeId = extractRecipeId(location.pathname);
@@ -56,6 +70,7 @@ export function KitchenGlasses() {
     smartView: smartViewConfig ?? DEFAULT_SMART_VIEW,
     glassViewMode,
     pendingExit,
+    meals,
   };
   snapshotRef.current = snapshot;
 
@@ -118,6 +133,13 @@ export function KitchenGlasses() {
     appName: 'ER KITCHEN',
     headerClock: true,
     menu: (screen, snap) => {
+      if (screen === 'recipe-list') {
+        const lang = snap.language;
+        const items = [];
+        if (tonight(snap.meals, snap.recipes, snap.shoppingItems)) items.push({ id: MENU_COOKED, label: t('glass.menuCooked', lang) });
+        items.push({ id: MENU_SHOPPING, label: t('glass.menuShopping', lang) });
+        return items;
+      }
       if (screen !== 'cooking') return null;
       const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
       if (!recipe) return null;
@@ -141,6 +163,11 @@ export function KitchenGlasses() {
       if (id === MENU_NEXT && recipe) setCurrentStepIndex(Math.min(snap.currentStepIndex + 1, recipe.steps.length - 1));
       if (id === MENU_VIEW) toggleViewMode();
       if (id === MENU_RESET) resetAllTimers();
+      if (id === MENU_COOKED) {
+        const next = tonight(snap.meals, snap.recipes, snap.shoppingItems);
+        if (next) setMealDone(next.meal.id, true);
+      }
+      if (id === MENU_SHOPPING) navigate('/shopping');
       return nav;
     },
     getPageMode: (screen) => {
