@@ -189,7 +189,6 @@ export function KitchenGlasses() {
     },
     getPageMode: (screen) => {
       if (screen === 'recipe-list') return 'stack';
-      if (screen === 'shopping') return 'main';
       if (screen === 'recipe-detail' || screen === 'cooking') return 'split';
       return 'text';
     },
