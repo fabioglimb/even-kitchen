@@ -62,7 +62,7 @@ function homeItems(snapshot: KitchenSnapshot, now = new Date()): HomeItem[] {
   for (const meal of mealsOn(snapshot.meals, now)) {
     const recipe = snapshot.recipes.find((r) => r.id === meal.recipeId);
     if (!recipe) continue;
-    items.push({ kind: 'meal', recipe, label: `${meal.done ? '\u2713' : '\u25CB'} ${meal.eatAt}  ${recipe.title}  ${meal.servings}p` });
+    items.push({ kind: 'meal', recipe, label: `${meal.done ? '\u25CF' : '\u25CB'} ${meal.eatAt}  ${recipe.title}  ${meal.servings}p` });
   }
   const total = snapshot.shoppingItems.length;
   if (total > 0) {
@@ -72,7 +72,8 @@ function homeItems(snapshot: KitchenSnapshot, now = new Date()): HomeItem[] {
   const emojiMap = buildCollectionEmojiMap(snapshot.collections ?? []);
   for (const r of orderedRecipes(snapshot)) {
     const star = snapshot.favoriteIds.includes(r.id) ? '\u2605 ' : '';
-    const colEmoji = emojiMap.get(r.id);
+    // Flags (regional indicator pairs) are not in the glasses font.
+    const colEmoji = emojiMap.get(r.id)?.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim();
     items.push({ kind: 'recipe', recipe: r, label: `${star}${colEmoji ? `${colEmoji} ` : ''}${r.title}` });
   }
   return items;
