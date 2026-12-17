@@ -92,7 +92,7 @@ function getDetailButtons(lang: AppLanguage): string[] {
 export function buildRecipeDetailSplit(snapshot: KitchenSnapshot, nav: { highlightedIndex: number }): SplitData {
   const recipe = findRecipe(snapshot);
   if (!recipe) {
-    return { header: buildSplitHeader('Recipe'), panes: ['', ''] };
+    return { header: buildSplitHeader(t('plan.recipe', snapshot.language)), panes: ['', ''] };
   }
 
   const lang = snapshot.language;

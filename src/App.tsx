@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router"
 import { RecipeProvider } from "./contexts/RecipeContext"
 import { CookingProvider } from "./contexts/CookingContext"
 import { ShoppingProvider } from "./contexts/ShoppingContext"
+import { MealPlanProvider } from "./contexts/MealPlanContext"
+import { MealPlan } from "./screens/MealPlan"
 import { RecipeLibrary } from "./screens/RecipeLibrary"
 import { RecipeDetail } from "./screens/RecipeDetail"
 import { RecipeForm } from "./screens/RecipeForm"
@@ -18,6 +20,7 @@ export function App() {
     <RecipeProvider>
       <CookingProvider>
         <ShoppingProvider>
+          <MealPlanProvider>
           <BrowserRouter>
             <KitchenGlasses />
             <Routes>
@@ -29,11 +32,13 @@ export function App() {
                 <Route path="/recipe/:id/cook" element={<CookingMode />} />
                 <Route path="/recipe/:id/complete" element={<Completion />} />
                 <Route path="/shopping" element={<ShoppingList />} />
+                <Route path="/plan" element={<MealPlan />} />
                 <Route path="/cookbooks" element={<Cookbooks />} />
                 <Route path="/settings" element={<Settings />} />
               </Route>
             </Routes>
           </BrowserRouter>
+          </MealPlanProvider>
         </ShoppingProvider>
       </CookingProvider>
     </RecipeProvider>

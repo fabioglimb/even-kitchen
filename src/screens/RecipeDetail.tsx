@@ -91,6 +91,10 @@ export function RecipeDetail() {
           {t('recipe.startCooking')}
         </Button>
 
+        <Button variant="secondary" className="w-full" onClick={() => navigate(`/plan?add=${recipe.id}`)}>
+          {t('plan.addToPlan')}
+        </Button>
+
         {/* Servings Scaler */}
         <section>
           <SectionHeader title={t('recipe.scaleServings')} />

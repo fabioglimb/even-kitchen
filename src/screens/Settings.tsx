@@ -105,7 +105,7 @@ export function Settings() {
   useDrawerHeader({
     title: t('settings.title'),
     backTo: '/',
-    right: <span className="text-[11px] tracking-[-0.11px] text-text-dim">v0.1.5</span>,
+    right: <span className="text-[11px] tracking-[-0.11px] text-text-dim">v1.1.0</span>,
   })
 
   return (
@@ -250,7 +250,7 @@ export function Settings() {
       <SectionLabel>{t('settings.about')}</SectionLabel>
       <Card>
         <SettingRow label={t('settings.aboutName')} description={t('settings.aboutDesc')}>
-          <span className="text-[11px] tracking-[-0.11px] text-text-dim">v0.1.5</span>
+          <span className="text-[11px] tracking-[-0.11px] text-text-dim">v1.1.0</span>
         </SettingRow>
       </Card>
 

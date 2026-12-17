@@ -8,6 +8,7 @@ import { CategoryFilter, Button, BottomSheet, Toast, useDrawerHeader } from "eve
 import { IcEditAdd, IcEditImport, IcShare, IcMore } from "even-toolkit/web/icons/svg-icons"
 import { AIImportTab } from "../components/shared/AIImportTab"
 import { useTranslation } from "../hooks/useTranslation"
+import { TonightCard } from "../components/shared/TonightCard"
 
 export function RecipeLibrary() {
   const navigate = useNavigate()
@@ -114,6 +115,8 @@ export function RecipeLibrary() {
           </button>
         </div>
       )}
+
+      {activeTab === "library" && <TonightCard />}
 
       {activeTab === "library" && (
         <CategoryFilter categories={categories} selected={categoryFilter} onSelect={setCategoryFilter} />

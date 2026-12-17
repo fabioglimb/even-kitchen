@@ -5,6 +5,7 @@ import { line } from 'even-toolkit/types';
 import { truncate } from 'even-toolkit/text-utils';
 import type { KitchenSnapshot, KitchenActions } from '../shared';
 import { getDisplayAmount } from '../../contexts/ShoppingContext';
+import { t } from '../../utils/i18n';
 
 function progressBar(checked: number, total: number, width = 12): string {
   if (total === 0) return '';
@@ -18,11 +19,11 @@ export const shoppingScreen: GlassScreen<KitchenSnapshot, KitchenActions> = {
     const checked = items.filter((i) => i.checked).length;
     const total = items.length;
 
-    const header = line(`SHOPPING LIST  ${checked}/${total}`, 'normal');
+    const header = line(`${t('shopping.title', snapshot.language).toUpperCase()}  ${checked}/${total}`, 'normal');
     const sep = line('', 'separator');
 
     if (total === 0) {
-      return { lines: [header, sep, line('  Shopping list is empty', 'normal')] };
+      return { lines: [header, sep, line(`  ${t('glass.shoppingEmpty', snapshot.language)}`, 'normal')] };
     }
 
     const bar = line(`  ${progressBar(checked, total)}`, 'meta');

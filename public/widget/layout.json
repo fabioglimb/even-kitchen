@@ -1,0 +1,68 @@
+{
+  "card": {
+    "containerTotalNum": 3,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 0,
+        "yPosition": 0,
+        "width": 352,
+        "height": 28,
+        "content": "ER KITCHEN"
+      },
+      {
+        "containerID": 2,
+        "containerName": "next",
+        "xPosition": 0,
+        "yPosition": 40,
+        "width": 352,
+        "height": 140,
+        "content": "Loading..."
+      },
+      {
+        "containerID": 3,
+        "containerName": "week",
+        "xPosition": 0,
+        "yPosition": 224,
+        "width": 352,
+        "height": 56,
+        "content": ""
+      }
+    ],
+    "imageObject": []
+  },
+  "expanded": {
+    "containerTotalNum": 3,
+    "textObject": [
+      {
+        "containerID": 1,
+        "containerName": "title",
+        "xPosition": 0,
+        "yPosition": 0,
+        "width": 576,
+        "height": 28,
+        "content": "ER KITCHEN"
+      },
+      {
+        "containerID": 2,
+        "containerName": "items",
+        "xPosition": 0,
+        "yPosition": 40,
+        "width": 576,
+        "height": 168,
+        "content": "Loading..."
+      },
+      {
+        "containerID": 3,
+        "containerName": "week",
+        "xPosition": 0,
+        "yPosition": 232,
+        "width": 576,
+        "height": 28,
+        "content": ""
+      }
+    ],
+    "imageObject": []
+  }
+}
