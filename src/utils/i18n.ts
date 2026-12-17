@@ -270,6 +270,7 @@ const translations: Record<string, Partial<Record<AppLanguage, string>> & { en: 
   'tonight.planWeekShort': { en: 'Nothing planned. Plan the week on the phone.', it: 'Niente in programma. Pianifica la settimana dal telefono.', es: 'Nada planificado. Planifica la semana en el móvil.', fr: 'Rien de prévu. Planifiez la semaine sur le téléphone.', de: 'Nichts geplant. Plane die Woche am Handy.', pt: 'Nada planejado. Planeje a semana no celular.' },
   'tonight.planWeek': { en: 'Plan the week', it: 'Pianifica la settimana', es: 'Planificar la semana', fr: 'Planifier la semaine', de: 'Woche planen', pt: 'Planejar a semana' },
   'glass.menuCooked': { en: 'Cooked tonight', it: 'Fatto stasera', es: 'Hecho esta noche', fr: 'Fait ce soir', de: 'Heute gekocht', pt: 'Feito hoje' },
+  'glass.menuRecipes': { en: 'Recipes', it: 'Ricette', es: 'Recetas', fr: 'Recettes', de: 'Rezepte', pt: 'Receitas' },
   'glass.menuShopping': { en: 'Shopping list', it: 'Lista della spesa', es: 'Lista de compra', fr: 'Liste de courses', de: 'Einkaufsliste', pt: 'Lista de compras' },
 }
 

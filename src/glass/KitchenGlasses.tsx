@@ -20,6 +20,13 @@ const MENU_VIEW = 3;
 const MENU_RESET = 4;
 const MENU_COOKED = 5;
 const MENU_SHOPPING = 6;
+const MENU_RECIPES = 7;
+
+// The sidebar sections the glasses can show, offered in every menu.
+const SECTIONS = [
+  { id: MENU_RECIPES, label: 'glass.menuRecipes', path: '/', screen: 'recipe-list' },
+  { id: MENU_SHOPPING, label: 'glass.menuShopping', path: '/shopping', screen: 'shopping' },
+];
 
 const deriveScreen = createScreenMapper([
   { pattern: '/', screen: 'recipe-list' },
@@ -150,17 +157,15 @@ export function KitchenGlasses() {
     appName: 'ER KITCHEN',
     headerClock: true,
     menu: (screen, snap) => {
+      const lang = snap.language;
+      const sections = SECTIONS.filter((s) => s.screen !== screen).map((s) => ({ id: s.id, label: t(s.label, lang) }));
       if (screen === 'recipe-list') {
-        const lang = snap.language;
         const items = [];
         if (tonight(snap.meals, snap.recipes, snap.shoppingItems)) items.push({ id: MENU_COOKED, label: t('glass.menuCooked', lang) });
-        items.push({ id: MENU_SHOPPING, label: t('glass.menuShopping', lang) });
-        return items;
+        return [...items, ...sections];
       }
-      if (screen !== 'cooking') return null;
       const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
-      if (!recipe) return null;
-      const lang = snap.language;
+      if (screen !== 'cooking' || !recipe) return sections;
       const idx = snap.currentStepIndex;
       const items = [];
       const step = recipe.steps[idx];
@@ -172,7 +177,7 @@ export function KitchenGlasses() {
       if (idx < recipe.steps.length - 1) items.push({ id: MENU_NEXT, label: t('glass.next', lang) });
       if (snap.smartView.enabled) items.push({ id: MENU_VIEW, label: t(snap.glassViewMode === 'smart' ? 'glass.full' : 'glass.smart', lang) });
       items.push({ id: MENU_RESET, label: t('cooking.reset', lang) });
-      return items;
+      return [...items, ...sections];
     },
     onMenuItem: (id, nav, snap) => {
       const recipe = snap.recipes.find((r) => r.id === snap.currentRecipeId);
@@ -184,7 +189,8 @@ export function KitchenGlasses() {
         const next = tonight(snap.meals, snap.recipes, snap.shoppingItems);
         if (next) setMealDone(next.meal.id, true);
       }
-      if (id === MENU_SHOPPING) navigate('/shopping');
+      const section = SECTIONS.find((s) => s.id === id);
+      if (section) navigate(section.path);
       return nav;
     },
     getPageMode: (screen) => {
