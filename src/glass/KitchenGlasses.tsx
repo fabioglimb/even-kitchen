@@ -22,15 +22,21 @@ const MENU_COOKED = 5;
 const MENU_SHOPPING = 6;
 const MENU_RECIPES = 7;
 
-// The sidebar sections the glasses can show, offered in every menu.
+// The sidebar sections, offered in every menu.
 const SECTIONS = [
   { id: MENU_RECIPES, label: 'glass.menuRecipes', path: '/', screen: 'recipe-list' },
+  { id: 8, label: 'plan.title', path: '/plan', screen: 'plan' },
+  { id: 9, label: 'cookbooks.title', path: '/cookbooks', screen: 'cookbooks' },
   { id: MENU_SHOPPING, label: 'glass.menuShopping', path: '/shopping', screen: 'shopping' },
+  { id: 10, label: 'settings.title', path: '/settings', screen: 'settings' },
 ];
 
 const deriveScreen = createScreenMapper([
   { pattern: '/', screen: 'recipe-list' },
   { pattern: '/shopping', screen: 'shopping' },
+  { pattern: '/plan', screen: 'plan' },
+  { pattern: '/cookbooks', screen: 'cookbooks' },
+  { pattern: '/settings', screen: 'settings' },
   { pattern: /^\/recipe\/[^/]+\/cook$/, screen: 'cooking' },
   { pattern: /^\/recipe\/[^/]+\/complete$/, screen: 'complete' },
   { pattern: /^\/recipe\/[^/]+$/, screen: 'recipe-detail' },
@@ -78,6 +84,7 @@ export function KitchenGlasses() {
     glassViewMode,
     pendingExit,
     meals,
+    aiModel: settings.aiModel,
   };
   snapshotRef.current = snapshot;
 

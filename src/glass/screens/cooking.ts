@@ -182,7 +182,7 @@ export function cookingContentLineCount(recipe: Recipe, stepIndex: number): numb
 export function buildCookingSplit(snapshot: KitchenSnapshot, nav: { highlightedIndex: number }): SplitData {
   const recipe = findRecipe(snapshot);
   if (!recipe) {
-    return { header: buildSplitHeader('Cooking'), panes: ['', ''] };
+    return { header: buildSplitHeader(t('cooking.title', snapshot.language)), panes: ['', ''] };
   }
   const { currentStepIndex, timers, flashPhase, language: lang } = snapshot;
 

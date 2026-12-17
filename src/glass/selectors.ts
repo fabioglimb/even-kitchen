@@ -5,6 +5,9 @@ import { recipeDetailScreen, buildRecipeDetailSplit } from './screens/recipe-det
 import { cookingScreen, buildCookingSplit } from './screens/cooking';
 import { completeScreen } from './screens/complete';
 import { shoppingScreen } from './screens/shopping';
+import { planScreen } from './screens/plan';
+import { cookbooksScreen } from './screens/cookbooks';
+import { settingsScreen } from './screens/settings';
 import type { GlassNavState, SplitData, StackData } from 'even-toolkit/types';
 import { renderTextPageLines } from 'even-toolkit/types';
 
@@ -17,6 +20,9 @@ export const { toDisplayData, onGlassAction } = createGlassScreenRouter<KitchenS
   'cooking': cookingScreen,
   'complete': completeScreen,
   'shopping': shoppingScreen,
+  'plan': planScreen,
+  'cookbooks': cookbooksScreen,
+  'settings': settingsScreen,
 }, 'recipe-list');
 
 export function toSplitData(snapshot: KitchenSnapshot, nav: GlassNavState): SplitData {

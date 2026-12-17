@@ -67,7 +67,7 @@ function homeItems(snapshot: KitchenSnapshot, now = new Date()): HomeItem[] {
   const total = snapshot.shoppingItems.length;
   if (total > 0) {
     const checked = snapshot.shoppingItems.filter((i) => i.checked).length;
-    items.push({ kind: 'shopping', label: `Shopping list  ${checked}/${total}` });
+    items.push({ kind: 'shopping', label: `${t('glass.menuShopping', snapshot.language)}  ${checked}/${total}` });
   }
   const emojiMap = buildCollectionEmojiMap(snapshot.collections ?? []);
   for (const r of orderedRecipes(snapshot)) {

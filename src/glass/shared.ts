@@ -21,6 +21,7 @@ export interface KitchenSnapshot {
   glassViewMode: 'full' | 'smart';
   pendingExit: boolean;
   meals: PlannedMeal[];
+  aiModel: string;
 }
 
 export interface KitchenActions {
