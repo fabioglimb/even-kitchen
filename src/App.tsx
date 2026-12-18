@@ -10,6 +10,7 @@ import { RecipeForm } from "./screens/RecipeForm"
 import { CookingMode } from "./screens/CookingMode"
 import { Completion } from "./screens/Completion"
 import { Settings } from "./screens/Settings"
+import { Privacy } from "./screens/Privacy"
 import { ShoppingList } from "./screens/ShoppingList"
 import { Cookbooks } from "./screens/Cookbooks"
 import { KitchenGlasses } from "./glass/KitchenGlasses"
@@ -35,6 +36,7 @@ export function App() {
                 <Route path="/plan" element={<MealPlan />} />
                 <Route path="/cookbooks" element={<Cookbooks />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/privacy" element={<Privacy />} />
               </Route>
             </Routes>
           </BrowserRouter>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router"
 import { useRecipeContext } from "../contexts/RecipeContext"
 import { Button, Input, Select, SegmentedControl, Card, Toast, Toggle, Checkbox, useDrawerHeader } from "even-toolkit/web"
 import { AI_PROVIDERS, APP_LANGUAGES, ALL_SMART_VIEW_FIELDS, type AIProvider, type AppLanguage, type SmartViewField } from "../types/recipe"
@@ -38,6 +39,7 @@ export function Settings() {
   const { settings, setSettings, resetToDefaults, smartViewConfig, setSmartViewConfig } = useRecipeContext()
 
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const {
     fileInputRef,
     statusMessage: importStatus,
@@ -251,6 +253,11 @@ export function Settings() {
       <Card>
         <SettingRow label={t('settings.aboutName')} description={t('settings.aboutDesc')}>
           <span className="text-[11px] tracking-[-0.11px] text-text-dim">v1.1.1</span>
+        </SettingRow>
+        <SettingRow label="Privacy" description="How ER Kitchen handles your data">
+          <Button size="sm" variant="secondary" onClick={() => navigate("/privacy")}>
+            Open
+          </Button>
         </SettingRow>
       </Card>
 
